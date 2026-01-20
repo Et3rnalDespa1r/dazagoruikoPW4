@@ -1,8 +1,8 @@
 //
 //  AppDelegate.swift
-//  dazagoruikoPW4
+//  dazagoruikoPW3
 //
-//  Created by Даниил on 20.01.2026.
+//  Created by Даниил on 10.11.2025.
 //
 
 import UIKit
