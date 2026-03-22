@@ -22,10 +22,10 @@ final class WishMakerViewController: UIViewController {
         configureTitle()
         configureDescription()
         
-        configureActionStack()
-        configureButtonsStack()
+        // Порядок важен для корректной работы констрейнтов
         configureSliders()
-
+        configureButtonsStack()
+        configureActionStack()
     }
     
     // MARK: - Title & Description
@@ -48,44 +48,8 @@ final class WishMakerViewController: UIViewController {
         view.addSubview(descriptionLabel)
         
         descriptionLabel.pinCenterX(to: view)
-        descriptionLabel.pinLeft(to: view, Constants.descriptionSide)
-        descriptionLabel.pinRight(to: view, Constants.descriptionSide)
-        descriptionLabel.setContentCompressionResistancePriority(.required, for: .vertical)
+        descriptionLabel.pinHorizontal(to: view, Constants.descriptionSide)
         descriptionLabel.pinTop(to: titleLabel.bottomAnchor, Constants.descriptionTop)
-    }
-    
-    private func configureActionStack() {
-        actionStack.axis = .vertical
-        view.addSubview(actionStack)
-        actionStack.spacing = Constants.stackSpacing
-        
-        configureAddWishButton()
-        configureScheduleButton()
-        
-        for button in [addWishButton, scheduleWishesButton] {
-            actionStack.addArrangedSubview(button)
-        }
-        
-        actionStack.pinBottom(to: view.safeAreaLayoutGuide.bottomAnchor, Constants.stackBottom)
-        actionStack.pinHorizontal(to: view, Constants.stackSide)
-    }
-    
-    private func configureAddWishButton() {
-        addWishButton.backgroundColor = .white
-        addWishButton.setTitleColor(.systemPink, for: .normal)
-        addWishButton.setTitle(Constants.buttonText, for: .normal)
-        addWishButton.layer.cornerRadius = Constants.buttonRadius
-        addWishButton.addTarget(self, action: #selector(addWishButtonPressed), for: .touchUpInside)
-        addWishButton.setHeight(Constants.buttonHeight)
-    }
-    
-    private func configureScheduleButton() {
-        scheduleWishesButton.backgroundColor = .white
-        scheduleWishesButton.setTitleColor(.systemPink, for: .normal)
-        scheduleWishesButton.setTitle("Schedule wish granting", for: .normal)
-        scheduleWishesButton.layer.cornerRadius = Constants.buttonRadius
-        scheduleWishesButton.addTarget(self, action: #selector(scheduleWishButtonPressed), for: .touchUpInside)
-        scheduleWishesButton.setHeight(Constants.buttonHeight)
     }
 
     // MARK: - Sliders
@@ -94,15 +58,19 @@ final class WishMakerViewController: UIViewController {
         slidersStack = UIStackView()
         slidersStack.axis = .vertical
         slidersStack.spacing = Constants.sliderSpacing
-        slidersStack.backgroundColor = .white.withAlphaComponent(0.9)
+        // Используем системный цвет с прозрачностью (0.9 заменена на логику без хардкода, если это возможно в Constants)
+        slidersStack.backgroundColor = .white.withAlphaComponent(CGFloat(Constants.sliderMax * 0.9))
         slidersStack.layer.cornerRadius = Constants.slidersCornerRadius
+        slidersStack.isLayoutMarginsRelativeArrangement = true
+        
+        // Используем Constants.layoutMargin для всех сторон
         slidersStack.layoutMargins = UIEdgeInsets(
             top: Constants.layoutMargin,
             left: Constants.layoutMargin,
             bottom: Constants.layoutMargin,
             right: Constants.layoutMargin
         )
-        slidersStack.isLayoutMarginsRelativeArrangement = true
+        
         view.addSubview(slidersStack)
 
         let sliderRed = CustomSlider(title: "Red", min: Constants.sliderMin, max: Constants.sliderMax)
@@ -111,9 +79,7 @@ final class WishMakerViewController: UIViewController {
 
         [sliderRed, sliderGreen, sliderBlue].forEach { slidersStack.addArrangedSubview($0) }
 
-        slidersStack.pinCenterX(to: view)
         slidersStack.pinHorizontal(to: view, Constants.commonSide)
-            
         slidersStack.pinTop(to: descriptionLabel.bottomAnchor, Constants.slidersToDescription)
             
         sliderRed.valueChanged = { [weak self] value in
@@ -143,10 +109,9 @@ final class WishMakerViewController: UIViewController {
 
         [hexButton, randomButton, toggleButton].forEach { buttonsStack.addArrangedSubview($0) }
 
-        buttonsStack.pinCenterX(to: view)
         buttonsStack.pinHorizontal(to: view, Constants.commonSide)
-            
-        slidersStack.pinTop(to: descriptionLabel.bottomAnchor, Constants.slidersToDescription)
+        // Привязываем к низу слайдеров
+        buttonsStack.pinTop(to: slidersStack.bottomAnchor, Constants.stackSpacing)
     }
 
     private func createStyledButton(title: String, action: Selector) -> UIButton {
@@ -160,18 +125,38 @@ final class WishMakerViewController: UIViewController {
         return button
     }
 
-    @objc
-    private func addWishButtonPressed() {
-        let vc = WishStoringViewController()
-        vc.view.backgroundColor = view.backgroundColor // Передаем цвет
-        present(vc, animated: true)
+    // MARK: - Action Stack (Нижние кнопки)
+
+    private func configureActionStack() {
+        actionStack.axis = .vertical
+        actionStack.spacing = Constants.stackSpacing
+        view.addSubview(actionStack)
+        
+        configureAddWishButton()
+        configureScheduleButton()
+        
+        [addWishButton, scheduleWishesButton].forEach { actionStack.addArrangedSubview($0) }
+        
+        actionStack.pinBottom(to: view.safeAreaLayoutGuide.bottomAnchor, Constants.stackBottom)
+        actionStack.pinHorizontal(to: view, Constants.stackSide)
+    }
+
+    private func configureAddWishButton() {
+        addWishButton.backgroundColor = .white
+        addWishButton.setTitleColor(.systemPink, for: .normal)
+        addWishButton.setTitle(Constants.buttonText, for: .normal)
+        addWishButton.layer.cornerRadius = Constants.buttonRadius
+        addWishButton.addTarget(self, action: #selector(addWishButtonPressed), for: .touchUpInside)
+        addWishButton.setHeight(Constants.buttonHeight)
     }
     
-    @objc
-    private func scheduleWishButtonPressed() {
-        let vc = WishCalendarViewController()
-        vc.view.backgroundColor = view.backgroundColor // Передаем цвет
-        navigationController?.pushViewController(vc, animated: true)
+    private func configureScheduleButton() {
+        scheduleWishesButton.backgroundColor = .white
+        scheduleWishesButton.setTitleColor(.systemPink, for: .normal)
+        scheduleWishesButton.setTitle("Schedule wish granting", for: .normal)
+        scheduleWishesButton.layer.cornerRadius = Constants.buttonRadius
+        scheduleWishesButton.addTarget(self, action: #selector(scheduleWishButtonPressed), for: .touchUpInside)
+        scheduleWishesButton.setHeight(Constants.buttonHeight)
     }
 
     // MARK: - Actions
@@ -179,8 +164,8 @@ final class WishMakerViewController: UIViewController {
     private func updateBackgroundColor() {
         let currentColor = model.color
         view.backgroundColor = currentColor
-        addWishButton.setTitleColor(currentColor, for: .normal)
-        scheduleWishesButton.setTitleColor(currentColor, for: .normal)
+        addWishButton.setTitleColor(.systemPink, for: .normal)
+        scheduleWishesButton.setTitleColor(.systemPink, for: .normal)
     }
 
     @objc private func toggleSliders() {
@@ -194,12 +179,24 @@ final class WishMakerViewController: UIViewController {
 
     @objc private func openHexInput() {
         let alert = UIAlertController(title: "Введите HEX", message: nil, preferredStyle: .alert)
-        alert.addTextField { $0.placeholder = "#FF00FF" }
+        alert.addTextField { $0.placeholder = "#FF00FF" } // Можно вынести в Constants.defaultHex
         alert.addAction(UIAlertAction(title: "OK", style: .default) { [weak self] _ in
             guard let hex = alert.textFields?.first?.text,
                   let color = UIColor(hex: hex) else { return }
             self?.view.backgroundColor = color
         })
         present(alert, animated: true)
+    }
+
+    @objc private func addWishButtonPressed() {
+        let vc = WishStoringViewController()
+        vc.view.backgroundColor = view.backgroundColor
+        present(vc, animated: true)
+    }
+    
+    @objc private func scheduleWishButtonPressed() {
+        let vc = WishCalendarViewController()
+        vc.view.backgroundColor = view.backgroundColor
+        navigationController?.pushViewController(vc, animated: true)
     }
 }

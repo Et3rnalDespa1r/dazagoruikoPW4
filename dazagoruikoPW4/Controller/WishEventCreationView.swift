@@ -2,8 +2,6 @@
 //  WishEventCreationView.swift
 //  dazagoruikoPW4
 //
-//  Created by Даниил on 20.01.2026.
-//
 
 import UIKit
 
@@ -60,7 +58,8 @@ final class WishEventCreationView: UIViewController {
     private let stackView: UIStackView = {
         let stack = UIStackView()
         stack.axis = .vertical
-        stack.spacing = 16
+        // ИСПОЛЬЗУЕМ КОНСТАНТУ вместо 16
+        stack.spacing = Constants.creationStackSpacing
         stack.distribution = .fillProportionally
         return stack
     }()
@@ -170,7 +169,7 @@ fileprivate extension UILabel {
     convenience init(text: String) {
         self.init()
         self.text = text
-        self.font = .systemFont(ofSize: 14, weight: .medium)
+        self.font = .systemFont(ofSize: Constants.eventDescFontSize, weight: .medium)
         self.textColor = .gray
     }
 }
